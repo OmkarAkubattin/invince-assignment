@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JavaScript Slider with Hover Pause</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: white;
+        }
+        
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .subtitle {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .slider-container {
+            position: relative;
+            height: 400px;
+            overflow: hidden;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            margin-bottom: 20px;
+        }
+        
+        .slider {
+            display: flex;
+            height: 100%;
+            transition: transform 0.5s ease-in-out;
+        }
+        
+        .slide {
+            min-width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: flex-end;
+            padding: 20px;
+        }
+        
+        .slide-content {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 15px;
+            border-radius: 8px;
+            max-width: 80%;
+        }
+        
+        .slide h3 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        
+        .slider-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .slider-controls button {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .slider-controls button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .slider-dots {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .dot.active {
+            background: #fdbb2d;
+            transform: scale(1.2);
+        }
+        
+        .status {
+            text-align: center;
+            margin-top: 15px;
+            font-style: italic;
+            opacity: 0.8;
+        }
+        
+        @media (max-width: 768px) {
+            .slider-container {
+                height: 300px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .slider-container {
+                height: 250px;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>JavaScript Slider with Hover Pause</h1>
+        <p class="subtitle">Hover over the slider to pause the automatic transition</p>
+        
+        <div class="slider-container" id="sliderContainer">
+            <div class="slider" id="slider">
+                <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb')">
+                    <div class="slide-content">
+                        <h3>Mountain Landscape</h3>
+                        <p>Beautiful mountain view with a lake reflection</p>
+                    </div>
+                </div>
+                <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1518837695005-2083093ee35b')">
+                    <div class="slide-content">
+                        <h3>Forest Path</h3>
+                        <p>Sunlight filtering through trees in a dense forest</p>
+                    </div>
+                </div>
+                <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1501785888041-af3ef285b470')">
+                    <div class="slide-content">
+                        <h3>Beach Sunset</h3>
+                        <p>Stunning sunset over a calm beach</p>
+                    </div>
+                </div>
+                <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1439066615861-d1af74d74000')">
+                    <div class="slide-content">
+                        <h3>Northern Lights</h3>
+                        <p>Aurora borealis dancing in the night sky</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="slider-controls">
+            <button id="prevBtn">Previous</button>
+            <button id="pauseBtn">Pause</button>
+            <button id="nextBtn">Next</button>
+        </div>
+        
+        <div class="slider-dots" id="dotsContainer">
+            <!-- Dots will be generated by JavaScript -->
+        </div>
+        
+        <div class="status" id="status">Autoplay: Running</div>
+    </div>
+
+    <script>
+        // Slider elements
+        const slider = document.getElementById('slider');
+        const sliderContainer = document.getElementById('sliderContainer');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const dotsContainer = document.getElementById('dotsContainer');
+        const statusText = document.getElementById('status');
+        
+        // Slider state
+        let currentSlide = 0;
+        const totalSlides = document.querySelectorAll('.slide').length;
+        let autoplayInterval;
+        let isPausedByUser = false; // Track if user manually paused
+        let isHovering = false; // Track if mouse is hovering
+        const autoplaySpeed = 4000; // 4 seconds
+        
+        // Initialize dots
+        function initializeDots() {
+            dotsContainer.innerHTML = '';
+            for (let i = 0; i < totalSlides; i++) {
+                const dot = document.createElement('div');
+                dot.classList.add('dot');
+                if (i === currentSlide) {
+                    dot.classList.add('active');
+                }
+                dot.setAttribute('data-slide', i);
+                dot.addEventListener('click', () => goToSlide(i));
+                dotsContainer.appendChild(dot);
+            }
+        }
+        
+        // Update dots
+        function updateDots() {
+            document.querySelectorAll('.dot').forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentSlide);
+            });
+        }
+        
+        // Go to specific slide
+        function goToSlide(slideIndex) {
+            currentSlide = slideIndex;
+            slider.style.transform = `translateX(-${currentSlide * 100}%)`;
+            updateDots();
+        }
+        
+        // Next slide
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % totalSlides;
+            goToSlide(currentSlide);
+        }
+        
+        // Previous slide
+        function prevSlide() {
+            currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+            goToSlide(currentSlide);
+        }
+        
+        // Start autoplay
+        function startAutoplay() {
+            // Clear any existing interval first
+            if (autoplayInterval) {
+                clearInterval(autoplayInterval);
+            }
+            
+            autoplayInterval = setInterval(nextSlide, autoplaySpeed);
+            statusText.textContent = 'Autoplay: Running';
+            pauseBtn.textContent = 'Pause';
+            isPausedByUser = false;
+        }
+        
+        // Stop autoplay
+        function stopAutoplay() {
+            if (autoplayInterval) {
+                clearInterval(autoplayInterval);
+                autoplayInterval = null;
+            }
+            statusText.textContent = 'Autoplay: Paused';
+            pauseBtn.textContent = 'Resume';
+            isPausedByUser = true;
+        }
+        
+        // Toggle pause (manual control)
+        function togglePause() {
+            if (autoplayInterval) {
+                stopAutoplay();
+            } else {
+                startAutoplay();
+            }
+        }
+        
+        // Update status text based on current state
+        function updateStatus() {
+            if (autoplayInterval) {
+                if (isHovering) {
+                    statusText.textContent = 'Autoplay: Paused (Hovering)';
+                } else {
+                    statusText.textContent = 'Autoplay: Running';
+                }
+            } else {
+                if (isPausedByUser) {
+                    statusText.textContent = 'Autoplay: Paused (Manual)';
+                } else if (isHovering) {
+                    statusText.textContent = 'Autoplay: Paused (Hovering)';
+                } else {
+                    statusText.textContent = 'Autoplay: Paused';
+                }
+            }
+        }
+        
+        // Event listeners
+        prevBtn.addEventListener('click', prevSlide);
+        nextBtn.addEventListener('click', nextSlide);
+        pauseBtn.addEventListener('click', togglePause);
+        
+        // Hover functionality - FIXED VERSION
+        sliderContainer.addEventListener('mouseenter', () => {
+            isHovering = true;
+            if (autoplayInterval) {
+                clearInterval(autoplayInterval);
+                autoplayInterval = null;
+            }
+            updateStatus();
+        });
+        
+        sliderContainer.addEventListener('mouseleave', () => {
+            isHovering = false;
+            // Only restart autoplay if it wasn't manually paused
+            if (!isPausedByUser && !autoplayInterval) {
+                startAutoplay();
+            }
+            updateStatus();
+        });
+        
+        // Initialize the slider
+        initializeDots();
+        startAutoplay();
+    </script>
+</body>
+</html>
